@@ -652,43 +652,6 @@ export function SpendAuditScreen({
               Potential Savings & Cut Simulator
             </Text>
           </View>
-
-          <View style={styles.simActionsRow}>
-            <TouchableOpacity
-              onPress={handleAutoSuggest}
-              style={[
-                styles.autoSuggestBtn,
-                {
-                  backgroundColor: colors.goldBg,
-                  borderColor: colors.goldBorder,
-                },
-              ]}
-            >
-              <Feather name="zap" size={13} color={colors.gold} />
-              <Text style={[styles.autoSuggestText, { color: colors.gold }]}>
-                Auto-Suggest Cuts
-              </Text>
-            </TouchableOpacity>
-
-            {markedToCancel.size > 0 && (
-              <TouchableOpacity
-                onPress={handleResetSimulator}
-                style={[
-                  styles.resetBtn,
-                  {
-                    backgroundColor: colors.surfaceAlt,
-                    borderColor: colors.border,
-                  },
-                ]}
-              >
-                <Feather
-                  name="rotate-ccw"
-                  size={13}
-                  color={colors.textSecondary}
-                />
-              </TouchableOpacity>
-            )}
-          </View>
         </View>
 
         {/* Target Goal Selector */}
@@ -743,6 +706,43 @@ export function SpendAuditScreen({
               );
             })}
           </View>
+        </View>
+
+        <View style={styles.simActionsRow}>
+          <TouchableOpacity
+            onPress={handleAutoSuggest}
+            style={[
+              styles.autoSuggestBtn,
+              {
+                backgroundColor: colors.goldBg,
+                borderColor: colors.goldBorder,
+              },
+            ]}
+          >
+            <Feather name="zap" size={13} color={colors.gold} />
+            <Text style={[styles.autoSuggestText, { color: colors.gold }]}>
+              Auto-Suggest Cuts
+            </Text>
+          </TouchableOpacity>
+
+          {markedToCancel.size > 0 && (
+            <TouchableOpacity
+              onPress={handleResetSimulator}
+              style={[
+                styles.resetBtn,
+                {
+                  backgroundColor: colors.surfaceAlt,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Feather
+                name="rotate-ccw"
+                size={13}
+                color={colors.textSecondary}
+              />
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Outcome Cards */}
