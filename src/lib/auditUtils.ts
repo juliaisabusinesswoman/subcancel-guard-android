@@ -277,7 +277,7 @@ export function compareSubscriptionsExpensiveFirst(
 const NON_OVERLAP_CATEGORIES = new Set(["Utilities", "Other"]);
 
 const ESSENTIAL_BILL_KEYWORD_REGEX =
-  /\b(insurance|phone|mobile|cell|telephone|internet|wifi|wi-fi|fiber|broadband|electric|electricity|power|water|gas|utility|utilities|rent|mortgage|property tax)\b/i;
+  /\b(insurance|ins|phone|mobile|cell|telephone|tel|telco|telecom|internet|wifi|wi-fi|fiber|broadband|electric|electricity|elec|power|water|gas|hydro|sewer|trash|utility|utilities|rent|mortgage|hoa|tax|taxes|property tax|loan|lease|daycare|childcare|tuition)\b/i;
 
 /**
  * Returns true when an entry represents an essential recurring bill
