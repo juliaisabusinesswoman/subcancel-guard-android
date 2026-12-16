@@ -274,34 +274,12 @@ export function compareSubscriptionsExpensiveFirst(
   return getDaysUntilRenewal(a.renewal_date) - getDaysUntilRenewal(b.renewal_date);
 }
 
-const NON_OVERLAP_CATEGORIES = new Set(["Utilities", "Other"]);
-
-const ESSENTIAL_BILL_KEYWORD_REGEX =
-  /\b(insurance|phone|mobile|cell|telephone|internet|wifi|wi-fi|fiber|broadband|electric|electricity|power|water|gas|utility|utilities|rent|mortgage|property tax)\b/i;
-
-/**
- * Returns true when an entry represents an essential recurring bill
- * (Utilities category or matching essential bill keywords such as phone,
- * internet, insurance, electricity, rent, etc.) that should never be
- * auto-suggested for cancellation or flagged as a redundant overlap.
- */
-export function isEssentialRecurringBill(sub: {
-  name: string;
-  category: string;
-}): boolean {
-  if (sub.category === "Utilities") return true;
-  return ESSENTIAL_BILL_KEYWORD_REGEX.test(sub.name || "");
-}
-
 export function detectCategoryOverlaps(
   subscriptions: SubscriptionRow[]
 ): CategoryOverlap[] {
   const groups = new Map<string, SubscriptionRow[]>();
 
   for (const sub of subscriptions) {
-    if (NON_OVERLAP_CATEGORIES.has(sub.category) || isEssentialRecurringBill(sub)) {
-      continue;
-    }
     const list = groups.get(sub.category) || [];
     list.push(sub);
     groups.set(sub.category, list);
@@ -390,11 +368,8 @@ export function calculateAutoSuggestedCuts(
   const redundantDuplicates: SubscriptionRow[] = [];
 
   for (const overlap of overlaps) {
-    const cuttableGroup = overlap.subscriptions.filter(
-      (s) => !isEssentialRecurringBill(s)
-    );
-    if (cuttableGroup.length >= 2) {
-      const sortedGroup = [...cuttableGroup].sort(
+    if (overlap.subscriptions.length >= 2) {
+      const sortedGroup = [...overlap.subscriptions].sort(
         compareSubscriptionsExpensiveFirst
       );
       const cheapestKeeper = sortedGroup[sortedGroup.length - 1];
@@ -420,12 +395,7 @@ export function calculateAutoSuggestedCuts(
   if (accumulated < targetMonthlySavings - 0.01) {
     const needed = targetMonthlySavings - accumulated;
     const otherCategorySubs = subscriptions
-      .filter(
-        (s) =>
-          !selectedIds.has(s.id) &&
-          !protectedKeeperIds.has(s.id) &&
-          !isEssentialRecurringBill(s)
-      )
+      .filter((s) => !selectedIds.has(s.id) && !protectedKeeperIds.has(s.id))
       .sort(compareSubscriptionsExpensiveFirst);
 
     const costs = otherCategorySubs.map((s) =>
