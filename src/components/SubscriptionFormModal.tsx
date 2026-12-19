@@ -110,9 +110,7 @@ export function SubscriptionFormModal({
       setCategory("Entertainment");
       setCost("");
       setBillingCycle("monthly");
-      const thirtyDays = new Date();
-      thirtyDays.setDate(thirtyDays.getDate() + 30);
-      setRenewalDate(formatLocalISODate(thirtyDays));
+      setRenewalDate("");
       setCancelUrl("");
     }
     setErrorMsg(null);
@@ -612,9 +610,9 @@ export function SubscriptionFormModal({
             >
               <Feather name="info" size={14} color={colors.gold} />
               <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-                Note: Renewal dates roll over automatically based on a standard
-                30-day monthly tenor. Native push alerts trigger 3 days and 1
-                day before your renewal date.
+                Tip: Check your last email receipt or card statement so alerts
+                fire on the real day. Renewal dates roll over automatically by
+                calendar month/year.
               </Text>
             </View>
 

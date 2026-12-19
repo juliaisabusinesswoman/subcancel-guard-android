@@ -335,8 +335,8 @@ export function VaultScreen({
                     { color: colors.textMuted },
                   ]}
                 >
-                  Note: Renewal dates roll over automatically (30-day monthly
-                  tenor). Push notifications are armed for 3 days & 1 day prior.
+                  Note: Renewal dates roll over automatically by calendar
+                  month/year. Push notifications are armed for 3 days & 1 day prior.
                 </Text>
               </View>
 

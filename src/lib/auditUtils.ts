@@ -94,20 +94,36 @@ export function formatLocalISODate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-function addOneCycle(date: Date, billingCycle: BillingCycle): void {
+function addCalendarMonths(date: Date, months: number, anchorDay: number): void {
+  const targetMonthIndex = date.getMonth() + months;
+  date.setDate(1);
+  date.setMonth(targetMonthIndex);
+  const daysInTargetMonth = new Date(
+    date.getFullYear(),
+    date.getMonth() + 1,
+    0
+  ).getDate();
+  date.setDate(Math.min(anchorDay, daysInTargetMonth));
+}
+
+function addOneCycle(
+  date: Date,
+  billingCycle: BillingCycle,
+  anchorDay: number
+): void {
   switch (billingCycle) {
     case "annual":
-      date.setFullYear(date.getFullYear() + 1);
+      addCalendarMonths(date, 12, anchorDay);
       break;
     case "quarterly":
-      date.setDate(date.getDate() + 90);
+      addCalendarMonths(date, 3, anchorDay);
       break;
     case "weekly":
       date.setDate(date.getDate() + 7);
       break;
     case "monthly":
     default:
-      date.setDate(date.getDate() + 30);
+      addCalendarMonths(date, 1, anchorDay);
       break;
   }
 }
@@ -125,12 +141,12 @@ export function calculateNextRenewalDate(
   nextDate.setHours(0, 0, 0, 0);
 
   if (forceAdvanceOneCycle) {
-    addOneCycle(nextDate, billingCycle);
+    addOneCycle(nextDate, billingCycle, day);
   }
 
   let safetyCounter = 0;
   while (nextDate.getTime() < today.getTime() && safetyCounter < 500) {
-    addOneCycle(nextDate, billingCycle);
+    addOneCycle(nextDate, billingCycle, day);
     safetyCounter++;
   }
 
@@ -179,9 +195,9 @@ export async function rolloverPastDueSubscriptions(
         rolledMap.set(sub.id, nextRenewalDate);
         const tenorText =
           sub.billing_cycle === "monthly"
-            ? "30-day monthly tenor"
+            ? "1-month calendar cycle"
             : sub.billing_cycle === "quarterly"
-            ? "90-day quarterly tenor"
+            ? "3-month calendar cycle"
             : sub.billing_cycle === "weekly"
             ? "7-day weekly cycle"
             : "1-year annual cycle";
