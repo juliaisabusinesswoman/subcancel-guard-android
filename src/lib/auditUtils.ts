@@ -514,6 +514,7 @@ export async function syncRenewalNotifications(
       return 0;
     }
 
+    const existingTitles = new Set(recentNotifs?.map((n) => n.title) || []);
     const existingMessages = new Set(recentNotifs?.map((n) => n.message) || []);
     const newNotificationsToInsert: {
       user_id: string;
@@ -525,12 +526,29 @@ export async function syncRenewalNotifications(
     for (const sub of subscriptions) {
       const days = getDaysUntilRenewal(sub.renewal_date);
 
-      if (days === 3) {
-        const title = `⚠️ 3-Day Renewal Alert: ${sub.name}`;
-        const message = `${sub.name} renews in 3 days ($${Number(sub.cost).toFixed(
+      if (days === 0) {
+        const title = `🔔 Renews Today: ${sub.name}`;
+        const message = `${sub.name} is scheduled to renew today ($${Number(sub.cost).toFixed(
+          2
+        )}/${sub.billing_cycle}). Check your Manage Subscription Link if you plan to cancel.`;
+        if (!existingMessages.has(message)) {
+          newNotificationsToInsert.push({
+            user_id: userId,
+            title,
+            message,
+            is_read: false,
+          });
+        }
+      } else if (days >= 2 && days <= 3) {
+        const title = `⚠️ ${days}-Day Renewal Alert: ${sub.name}`;
+        const message = `${sub.name} renews in ${days} days ($${Number(sub.cost).toFixed(
           2
         )}/${sub.billing_cycle}). Cancel now to prevent the automatic charge.`;
-        if (!existingMessages.has(message)) {
+        const alreadyWarnedInWindow =
+          existingTitles.has(`⚠️ 3-Day Renewal Alert: ${sub.name}`) ||
+          existingTitles.has(`⚠️ 2-Day Renewal Alert: ${sub.name}`) ||
+          existingMessages.has(message);
+        if (!alreadyWarnedInWindow) {
           newNotificationsToInsert.push({
             user_id: userId,
             title,
